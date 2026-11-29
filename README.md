@@ -8,3 +8,4 @@
 - [Treakstolkning](./triax_plotter.html)
 - [Justering av spyletrykk TOT](./spyletrykk_justering.html)
 - [Horisontaltrykk fra fundamentlast – elastisitetsteori](./HVEPS.html)
+- [Grave- og sprengningsmodell](./Grave-og_sprengningsmodell.html)
