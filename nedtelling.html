@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nedtelling</title>
+<style>
+  :root { --bg:#0f1b2d; --kort:#18294a; --tekst:#f4f1ea; --aksent:#e8b04b; }
+  * { box-sizing:border-box; margin:0; }
+  body {
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2rem; padding:2rem; background:var(--bg); color:var(--tekst);
+    font-family:system-ui, -apple-system, "Segoe UI", sans-serif; text-align:center;
+  }
+  h1 { font-size:clamp(1.5rem, 4vw, 2.5rem); font-weight:600; }
+  .klokke { display:flex; gap:clamp(.5rem, 2vw, 1.25rem); flex-wrap:wrap; justify-content:center; }
+  .enhet { background:var(--kort); border-radius:12px; padding:1.25rem 1rem; min-width:clamp(70px, 18vw, 130px); }
+  .tall { display:block; font-size:clamp(2.2rem, 8vw, 4.5rem); font-weight:700;
+          font-variant-numeric:tabular-nums; color:var(--aksent); line-height:1; }
+  .etikett { display:block; margin-top:.5rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.1em; opacity:.75; }
+  .mal { opacity:.7; font-size:.95rem; }
+  .ferdig { font-size:clamp(1.8rem, 6vw, 3rem); color:var(--aksent); }
+</style>
+</head>
+<body>
+  <h1 id="tittel">Nedtelling til ny Eurokode</h1>
+
+  <div class="klokke" id="klokke">
+    <div class="enhet"><span class="tall" id="dager">0</span><span class="etikett">Dager</span></div>
+    <div class="enhet"><span class="tall" id="timer">00</span><span class="etikett">Timer</span></div>
+    <div class="enhet"><span class="tall" id="minutter">00</span><span class="etikett">Minutter</span></div>
+    <div class="enhet"><span class="tall" id="sekunder">00</span><span class="etikett">Sekunder</span></div>
+  </div>
+
+  <p class="mal" id="mal"></p>
+
+<script>
+  // ===== Endre her =====
+  let mal   = new Date("2028-01-01T00:00:00");   // dato og klokkeslett (lokal tid)
+  let tekst = "Nedtelling til ny Eurokode";
+  let ferdigTekst = "Ny Eurokode er her! 🎉";
+  // =====================
+
+  // Valgfritt: overstyr med lenke, f.eks. nedtelling.html?til=2027-06-20T12:00&tittel=Sommerferie
+  const p = new URLSearchParams(location.search);
+  if (p.get("til") && !isNaN(new Date(p.get("til")))) mal = new Date(p.get("til"));
+  if (p.get("tittel")) { tekst = p.get("tittel"); ferdigTekst = tekst + " er her!"; }
+
+  document.getElementById("tittel").textContent = tekst;
+  document.title = tekst;
+  document.getElementById("mal").textContent =
+    mal.toLocaleString("nb-NO", { dateStyle:"full", timeStyle:"short" });
+
+  const el = id => document.getElementById(id);
+  const to = n => String(n).padStart(2, "0");
+
+  function oppdater() {
+    const igjen = mal - new Date();
+    if (igjen <= 0) {
+      el("klokke").innerHTML = `<p class="ferdig">${ferdigTekst}</p>`;
+      clearInterval(t);
+      return;
+    }
+    const s = Math.floor(igjen / 1000);
+    el("dager").textContent    = Math.floor(s / 86400);
+    el("timer").textContent    = to(Math.floor(s % 86400 / 3600));
+    el("minutter").textContent = to(Math.floor(s % 3600 / 60));
+    el("sekunder").textContent = to(s % 60);
+  }
+
+  const t = setInterval(oppdater, 1000);
+  oppdater();
+</script>
+</body>
+</html>
